@@ -1,0 +1,104 @@
+name: Build e publicação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: ["44", "45"]
+        # Para aarch64 (repo público), adicione: { arch: aarch64, runner: ubuntu-24.04-arm }
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    container: registry.fedoraproject.org/fedora:${{ matrix.fedora }}
+    steps:
+      - name: Ferramentas
+        run: dnf -y install git rpm-build rpmdevtools dnf-plugins-core
+
+      - uses: actions/checkout@v4
+
+      - name: Repo já publicado (para pular o que não mudou)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Build
+        run: scripts/build.sh "out/fedora-${{ matrix.fedora }}" site
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpms-fc${{ matrix.fedora }}-${{ matrix.arch }}
+          path: out/
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - name: Ferramentas
+        run: dnf -y install git rpm-sign createrepo_c gnupg2
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Nada novo?
+        id: check
+        run: |
+          if [ -z "$(find artifacts -name '*.rpm' 2>/dev/null)" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout gh-pages
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          git config --global --add safe.directory '*'
+          if git ls-remote --exit-code origin gh-pages; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site
+          else
+            mkdir site && git -C site init -b gh-pages
+            git -C site remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          fi
+
+      - name: Importar chave GPG
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+
+      - name: Assinar e gerar metadados
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+        run: scripts/publish.sh artifacts site
+
+      - name: Publicar no gh-pages
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publica build ${{ github.sha }}"
+          git push origin gh-pages

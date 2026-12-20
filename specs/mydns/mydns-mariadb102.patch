@@ -1,0 +1,14 @@
+diff --git a/lib/mydnsutil.h b/lib/mydnsutil.h
+index 974c186..0eeed90 100644
+--- a/lib/mydnsutil.h
++++ b/lib/mydnsutil.h
+@@ -177,7 +177,8 @@ extern int strcoll ();
+ #else		/* !USE_PGSQL (MySQL) */
+ #	include <mysql.h>
+ #	include <errmsg.h>
+-#	define  SQL_VERSION_STR	"MySQL " MYSQL_SERVER_VERSION
++#	include <mariadb_version.h>
++#	define  SQL_VERSION_STR	"MySQL " MARIADB_CLIENT_VERSION_STR
+ #endif	/* !USE_PGSQL */
+ 
+ 

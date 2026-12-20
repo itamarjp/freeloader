@@ -9,10 +9,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: publish
-  cancel-in-progress: false
-
 jobs:
   build:
     strategy:
@@ -55,7 +51,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fedora: ["44", "45", "rawhide"]
+        # tags de quay.io/fedora-testing/fedora-riscv (não há "rawhide" nem tag só com o número);
+        # o passo "Tags disponíveis" lista as atuais quando sair uma imagem nova
+        include:
+          - { fedora: "44", image: "44-20260604.0-base-generic" }
+          - { fedora: "45", image: "45-20261022.0-base-generic" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -77,7 +77,7 @@ jobs:
       - name: Build (emulado)
         run: |
           docker run --rm --platform linux/riscv64 -v "$PWD:/src" -w /src \
-            quay.io/fedora-testing/fedora-riscv:${{ matrix.fedora }} bash -c '
+            quay.io/fedora-testing/fedora-riscv:${{ matrix.image }} bash -c '
               set -e
               dnf -y install rpm-build rpmdevtools dnf-plugins-core
               scripts/build.sh "out/fedora-$(rpm -E %fedora)" site
@@ -91,6 +91,10 @@ jobs:
 
   publish:
     needs: [build, build-riscv64]
+    # só a publicação é serializada; builds de PR rodam em paralelo
+    concurrency:
+      group: publish
+      cancel-in-progress: false
     # publica o que buildou, mesmo que uma versão (ex.: Rawhide) falhe
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest

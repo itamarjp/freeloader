@@ -19,7 +19,7 @@ sudo dnf install https://itamarjp.github.io/freeloader/fedora/$(rpm -E %fedora)/
 specs/<pacote>/<pacote>.spec   # um diretório por pacote, com patches/fontes locais
 scripts/build.sh               # builda todos os specs no container Fedora atual
 scripts/publish.sh             # assina, copia para o site e roda createrepo_c
-.github/workflows/build.yml    # matriz Fedora 44/45 x86_64, publica no gh-pages
+.github/workflows/build.yml    # matriz Fedora 44/45/Rawhide x86_64, publica no gh-pages
 ```
 
 Publicado no `gh-pages`:
@@ -60,6 +60,13 @@ RPM-GPG-KEY-freeloader
 podman run --rm -v $PWD:/src:Z registry.fedoraproject.org/fedora:45 bash -c \
   'dnf -y install rpm-build rpmdevtools dnf-plugins-core && cd /src && scripts/build.sh out/fedora-45'
 ```
+
+## Versões do Fedora
+
+A matriz fica em `.github/workflows/build.yml` (`fedora: ["44", "45", "rawhide"]`).
+O Rawhide é publicado no diretório do número dele (hoje `fedora/46`), então quando
+o Fedora 46 for lançado os pacotes já estão lá. Nessa hora, troque `"44"` por `"46"`
+na matriz (e mantenha `"rawhide"`, que passa a ser o 47).
 
 ## Limites do GitHub Pages
 

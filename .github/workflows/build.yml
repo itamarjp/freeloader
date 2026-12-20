@@ -18,12 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fedora: ["44", "45"]
-        # Para aarch64 (repo público), adicione: { arch: aarch64, runner: ubuntu-24.04-arm }
-        include:
-          - arch: x86_64
-            runner: ubuntu-latest
-    runs-on: ${{ matrix.runner }}
+        # tags do container; "rawhide" é o próximo Fedora em desenvolvimento
+        # (publicado no diretório do número dele, ex.: fedora/46)
+        fedora: ["44", "45", "rawhide"]
+    # Para aarch64 (repo público), duplique as entradas com runner ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     container: registry.fedoraproject.org/fedora:${{ matrix.fedora }}
     steps:
       - name: Ferramentas
@@ -39,17 +38,18 @@ jobs:
           path: site
 
       - name: Build
-        run: scripts/build.sh "out/fedora-${{ matrix.fedora }}" site
+        run: scripts/build.sh "out/fedora-$(rpm -E %fedora)" site
 
       - uses: actions/upload-artifact@v5
         with:
-          name: rpms-fc${{ matrix.fedora }}-${{ matrix.arch }}
+          name: rpms-fc${{ matrix.fedora }}-x86_64
           path: out/
           if-no-files-found: ignore
 
   publish:
     needs: build
-    if: github.event_name != 'pull_request'
+    # publica o que buildou, mesmo que uma versão (ex.: Rawhide) falhe
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     container: registry.fedoraproject.org/fedora:latest
     steps:

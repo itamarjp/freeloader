@@ -9,10 +9,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: publish
-  cancel-in-progress: false
-
 jobs:
   build:
     strategy:
@@ -91,6 +87,10 @@ jobs:
 
   publish:
     needs: [build, build-riscv64]
+    # só a publicação é serializada; builds de PR rodam em paralelo
+    concurrency:
+      group: publish
+      cancel-in-progress: false
     # publica o que buildou, mesmo que uma versão (ex.: Rawhide) falhe
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest

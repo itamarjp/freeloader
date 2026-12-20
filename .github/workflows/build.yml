@@ -56,8 +56,9 @@ jobs:
         include:
           - { fedora: "44", image: "44-20260604.0-base-generic" }
           - { fedora: "45", image: "45-20261022.0-base-generic" }
-          # não há imagem Rawhide: parte da 45 e faz upgrade pelo repo Rawhide do Fedora RISC-V
-          - { fedora: "rawhide", image: "45-20261022.0-base-generic", upgrade: "rawhide" }
+          # Rawhide: não há imagem nem repo (riscv-koji .../repos-dist/f46/ dá 404 em dez/2026).
+          # Quando o f46 existir, reative com upgrade a partir da imagem 45:
+          # - { fedora: "rawhide", image: "45-20261022.0-base-generic", upgrade: "yes" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -82,10 +83,11 @@ jobs:
             quay.io/fedora-testing/fedora-riscv:${{ matrix.image }} bash -c '
               set -e
               if [ -n "${{ matrix.upgrade }}" ]; then
-                dnf repo info --all | grep -E "^(Repo ID|Base URL|Metalink|Mirrorlist)" || true
-                dnf -y distro-sync --releasever=${{ matrix.upgrade }} --allowerasing \
-                  || dnf -y distro-sync --releasever=$(( $(rpm -E %fedora) + 1 )) --allowerasing
-                rpm -E "fedora %fedora"
+                # repos do Fedora RISC-V: riscv-koji.fedoraproject.org/repos-dist/f<versão>/
+                # (não existe "frawhide"), então o Rawhide é a versão da imagem + 1
+                from=$(rpm -E %fedora); to=$((from + 1))
+                dnf -y distro-sync --releasever=$to --allowerasing --setopt="*.skip_if_unavailable=0"
+                [ "$(rpm -E %fedora)" = "$to" ] || { echo "Upgrade para $to não aconteceu"; exit 1; }
               fi
               dnf -y install rpm-build rpmdevtools dnf-plugins-core
               scripts/build.sh "out/fedora-$(rpm -E %fedora)" site

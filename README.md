@@ -10,7 +10,7 @@ https://itamarjp.github.io/freeloader/.
 ```bash
 sudo dnf config-manager addrepo --from-repofile=https://itamarjp.github.io/freeloader/freeloader.repo
 # ou, depois do primeiro build:
-sudo dnf install https://itamarjp.github.io/freeloader/fedora/$(rpm -E %fedora)/x86_64/Packages/freeloader-release-1-1.fc$(rpm -E %fedora).noarch.rpm
+sudo dnf install https://itamarjp.github.io/freeloader/fedora/$(rpm -E %fedora)/$(uname -m)/Packages/freeloader-release-1-1.fc$(rpm -E %fedora).noarch.rpm
 ```
 
 ## Estrutura
@@ -19,13 +19,13 @@ sudo dnf install https://itamarjp.github.io/freeloader/fedora/$(rpm -E %fedora)/
 specs/<pacote>/<pacote>.spec   # um diretório por pacote, com patches/fontes locais
 scripts/build.sh               # builda todos os specs no container Fedora atual
 scripts/publish.sh             # assina, copia para o site e roda createrepo_c
-.github/workflows/build.yml    # matriz Fedora 44/45/Rawhide x86_64, publica no gh-pages
+.github/workflows/build.yml    # matriz Fedora 44/45/Rawhide × x86_64/aarch64, publica no gh-pages
 ```
 
 Publicado no `gh-pages`:
 
 ```
-fedora/<versão>/x86_64/Packages/*.rpm  + repodata/ (repomd.xml.asc assinado)
+fedora/<versão>/{x86_64,aarch64}/Packages/*.rpm  + repodata/ (repomd.xml.asc assinado)
 fedora/<versão>/SRPMS/Packages/*.src.rpm
 freeloader.repo
 RPM-GPG-KEY-freeloader

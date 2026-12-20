@@ -56,6 +56,8 @@ jobs:
         include:
           - { fedora: "44", image: "44-20260604.0-base-generic" }
           - { fedora: "45", image: "45-20261022.0-base-generic" }
+          # não há imagem Rawhide: parte da 45 e faz upgrade pelo repo Rawhide do Fedora RISC-V
+          - { fedora: "rawhide", image: "45-20261022.0-base-generic", upgrade: "rawhide" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -79,6 +81,12 @@ jobs:
           docker run --rm --platform linux/riscv64 -v "$PWD:/src" -w /src \
             quay.io/fedora-testing/fedora-riscv:${{ matrix.image }} bash -c '
               set -e
+              if [ -n "${{ matrix.upgrade }}" ]; then
+                grep -H -E "^\[|baseurl|metalink" /etc/yum.repos.d/*.repo
+                dnf -y distro-sync --releasever=${{ matrix.upgrade }} --allowerasing \
+                  || dnf -y distro-sync --releasever=$(( $(rpm -E %fedora) + 1 )) --allowerasing
+                rpm -E "fedora %fedora"
+              fi
               dnf -y install rpm-build rpmdevtools dnf-plugins-core
               scripts/build.sh "out/fedora-$(rpm -E %fedora)" site
               chown -R '"$(id -u):$(id -g)"' out'

@@ -47,8 +47,50 @@ jobs:
           path: out/
           if-no-files-found: ignore
 
+  # riscv64: o Fedora RISC-V ainda é uma arquitetura alternativa, com imagens próprias.
+  # Roda emulado (QEMU), é lento e não bloqueia as outras arquiteturas.
+  build-riscv64:
+    continue-on-error: true
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: ["44", "45", "rawhide"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Repo já publicado (para pular o que não mudou)
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: site
+
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: riscv64
+
+      - name: Tags disponíveis
+        run: skopeo list-tags docker://quay.io/fedora-testing/fedora-riscv || true
+
+      - name: Build (emulado)
+        run: |
+          docker run --rm --platform linux/riscv64 -v "$PWD:/src" -w /src \
+            quay.io/fedora-testing/fedora-riscv:${{ matrix.fedora }} bash -c '
+              set -e
+              dnf -y install rpm-build rpmdevtools dnf-plugins-core
+              scripts/build.sh "out/fedora-$(rpm -E %fedora)" site
+              chown -R '"$(id -u):$(id -g)"' out'
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: rpms-fc${{ matrix.fedora }}-riscv64
+          path: out/
+          if-no-files-found: ignore
+
   publish:
-    needs: build
+    needs: [build, build-riscv64]
     # publica o que buildou, mesmo que uma versão (ex.: Rawhide) falhe
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest

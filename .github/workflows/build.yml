@@ -82,10 +82,11 @@ jobs:
             quay.io/fedora-testing/fedora-riscv:${{ matrix.image }} bash -c '
               set -e
               if [ -n "${{ matrix.upgrade }}" ]; then
-                dnf repo info --all | grep -E "^(Repo ID|Base URL|Metalink|Mirrorlist)" || true
-                dnf -y distro-sync --releasever=${{ matrix.upgrade }} --allowerasing \
-                  || dnf -y distro-sync --releasever=$(( $(rpm -E %fedora) + 1 )) --allowerasing
-                rpm -E "fedora %fedora"
+                # repos do Fedora RISC-V: riscv-koji.fedoraproject.org/repos-dist/f<versão>/
+                # (não existe "frawhide"), então o Rawhide é a versão da imagem + 1
+                from=$(rpm -E %fedora); to=$((from + 1))
+                dnf -y distro-sync --releasever=$to --allowerasing --setopt="*.skip_if_unavailable=0"
+                [ "$(rpm -E %fedora)" = "$to" ] || { echo "Upgrade para $to não aconteceu"; exit 1; }
               fi
               dnf -y install rpm-build rpmdevtools dnf-plugins-core
               scripts/build.sh "out/fedora-$(rpm -E %fedora)" site

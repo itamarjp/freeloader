@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freeloader: repositório RPM para Fedora</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1d1d1f; line-height: 1.5; }
+  pre { background: #f4f4f6; padding: .8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+  th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid #e3e3e8; }
+  th { background: #f4f4f6; }
+  a { color: #2a5db0; }
+  footer { color: #6e6e73; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Freeloader</h1>
+<p>Repositório RPM para Fedora, com pacotes assinados com GPG.</p>
+
+<h2>Como usar</h2>
+<pre>sudo dnf config-manager addrepo --from-repofile=https://itamarjp.github.io/freeloader/freeloader.repo
+sudo dnf install freeloader-release</pre>
+<p>Arquivos: <a href="freeloader.repo">freeloader.repo</a> ·
+<a href="RPM-GPG-KEY-freeloader">RPM-GPG-KEY-freeloader</a> ·
+<a href="https://github.com/itamarjp/freeloader">código no GitHub</a></p>
+
+<h2>Fedora 46</h2>
+<table>
+<tr><th>Pacote</th><th>Versão</th><th>Arq.</th><th>Descrição</th></tr>
+<tr><td><a href="fedora/46/x86_64/Packages/freeloader-release-1-1.fc46.noarch.rpm">freeloader-release</a></td><td>1-1.fc46</td><td>noarch</td><td>Configuração do repositório Freeloader para dnf</td></tr>
+<tr><td><a href="fedora/46/x86_64/Packages/mydns-1.2.8.32-12.fc46.x86_64.rpm">mydns</a></td><td>1.2.8.32-12.fc46</td><td>x86_64</td><td>A Database based DNS server</td></tr>
+<tr><td><a href="fedora/46/x86_64/Packages/mydns-mysql-1.2.8.32-12.fc46.x86_64.rpm">mydns-mysql</a></td><td>1.2.8.32-12.fc46</td><td>x86_64</td><td>MyDNS compiled with MySQL support</td></tr>
+<tr><td><a href="fedora/46/x86_64/Packages/mydns-pgsql-1.2.8.32-12.fc46.x86_64.rpm">mydns-pgsql</a></td><td>1.2.8.32-12.fc46</td><td>x86_64</td><td>MyDNS compiled with PostGreSQL support</td></tr>
+</table>
+<h2>Fedora 45</h2>
+<table>
+<tr><th>Pacote</th><th>Versão</th><th>Arq.</th><th>Descrição</th></tr>
+<tr><td><a href="fedora/45/x86_64/Packages/freeloader-release-1-1.fc45.noarch.rpm">freeloader-release</a></td><td>1-1.fc45</td><td>noarch</td><td>Configuração do repositório Freeloader para dnf</td></tr>
+<tr><td><a href="fedora/45/x86_64/Packages/mydns-1.2.8.32-12.fc45.x86_64.rpm">mydns</a></td><td>1.2.8.32-12.fc45</td><td>x86_64</td><td>A Database based DNS server</td></tr>
+<tr><td><a href="fedora/45/x86_64/Packages/mydns-mysql-1.2.8.32-12.fc45.x86_64.rpm">mydns-mysql</a></td><td>1.2.8.32-12.fc45</td><td>x86_64</td><td>MyDNS compiled with MySQL support</td></tr>
+<tr><td><a href="fedora/45/x86_64/Packages/mydns-pgsql-1.2.8.32-12.fc45.x86_64.rpm">mydns-pgsql</a></td><td>1.2.8.32-12.fc45</td><td>x86_64</td><td>MyDNS compiled with PostGreSQL support</td></tr>
+</table>
+<h2>Fedora 44</h2>
+<table>
+<tr><th>Pacote</th><th>Versão</th><th>Arq.</th><th>Descrição</th></tr>
+<tr><td><a href="fedora/44/x86_64/Packages/freeloader-release-1-1.fc44.noarch.rpm">freeloader-release</a></td><td>1-1.fc44</td><td>noarch</td><td>Configuração do repositório Freeloader para dnf</td></tr>
+<tr><td><a href="fedora/44/x86_64/Packages/mydns-1.2.8.32-12.fc44.x86_64.rpm">mydns</a></td><td>1.2.8.32-12.fc44</td><td>x86_64</td><td>A Database based DNS server</td></tr>
+<tr><td><a href="fedora/44/x86_64/Packages/mydns-mysql-1.2.8.32-12.fc44.x86_64.rpm">mydns-mysql</a></td><td>1.2.8.32-12.fc44</td><td>x86_64</td><td>MyDNS compiled with MySQL support</td></tr>
+<tr><td><a href="fedora/44/x86_64/Packages/mydns-pgsql-1.2.8.32-12.fc44.x86_64.rpm">mydns-pgsql</a></td><td>1.2.8.32-12.fc44</td><td>x86_64</td><td>MyDNS compiled with PostGreSQL support</td></tr>
+</table>
+
+<footer>Página gerada automaticamente pelo CI.</footer>
+</body>
+</html>

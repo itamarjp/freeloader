@@ -26,5 +26,5 @@ install -Dpm 0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-freeloader
 
 %changelog
-* Sun Dec 20 2026 itamar <itamarjp@users.noreply.github.com> - 1-1
+* Sun Dec 20 2026 itamar <itamar@ispbrasil.com.br> - 1-1
 - Pacote inicial

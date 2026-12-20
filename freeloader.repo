@@ -1,0 +1,16 @@
+[freeloader]
+name=Freeloader - Fedora $releasever - $basearch
+baseurl=https://itamarjp.github.io/freeloader/fedora/$releasever/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://itamarjp.github.io/freeloader/RPM-GPG-KEY-freeloader
+metadata_expire=6h
+
+[freeloader-source]
+name=Freeloader - Fedora $releasever - Source
+baseurl=https://itamarjp.github.io/freeloader/fedora/$releasever/SRPMS/
+enabled=0
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://itamarjp.github.io/freeloader/RPM-GPG-KEY-freeloader

@@ -15,8 +15,10 @@ for spec in "$ROOT"/specs/*/*.spec; do
   pkgdir=$(dirname "$spec")
   # NVR do SRPM (ex.: foo-1.0-1.fc45)
   nvr=$(rpmspec -q --srpm --qf '%{name}-%{version}-%{release}\n' "$spec" | head -1)
-  if [[ -n "$PUBLISHED" && -f "$PUBLISHED/fedora/$REL/SRPMS/Packages/$nvr.src.rpm" ]]; then
-    echo "==> $nvr já publicado, pulando"
+  # primeiro RPM binário que o spec gera nesta arquitetura (ex.: foo-1.0-1.fc45.x86_64.rpm)
+  first=$(rpmspec -q --builtrpms --qf '%{name}-%{version}-%{release}.%{arch}.rpm\n' "$spec" | head -1)
+  if [[ -n "$PUBLISHED" && -f "$PUBLISHED/fedora/$REL/$ARCH/Packages/$first" ]]; then
+    echo "==> $nvr ($ARCH) já publicado, pulando"
     continue
   fi
   echo "==> Buildando $nvr"

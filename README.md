@@ -39,6 +39,18 @@ RPM-GPG-KEY-freeloader
 3. Ao fazer merge na `main`, o CI publica. Pacotes cuja versão-release já está
    publicada são pulados, então **suba o `Release:`** para republicar.
 
+## Imagem de container do MyDNS
+
+`containers/mydns/Containerfile` gera `ghcr.io/itamarjp/mydns` (Fedora minimal +
+`mydns-mysql` deste repositório, com `dnf upgrade`). O workflow
+`.github/workflows/container-mydns.yml` roda depois de cada publicação na `main`,
+quando o Containerfile muda e toda segunda-feira. Tags: `latest`,
+`<versão>-<release>.fc<N>`, a mesma com data e execução, e `sha-<commit>`.
+O k3s-config fixa o digest de `latest` em `apps/mydns`.
+
+O processo roda em primeiro plano (sem `-b`). Monte `/etc/mydns.conf`; o mydns
+abre a porta 53 como root e troca para `user`/`group` do arquivo (padrão `nobody`).
+
 ## Configuração inicial (uma vez)
 
 1. Gere uma chave de assinatura sem senha, só para o CI:

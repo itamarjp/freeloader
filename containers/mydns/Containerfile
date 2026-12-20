@@ -1,0 +1,21 @@
+# Imagem do servidor DNS MyDNS (backend MySQL/MariaDB) usando o RPM
+# publicado por este repositório (specs/mydns), sobre um Fedora suportado.
+# Consumida pelo k3s-config (apps/mydns), que monta /etc/mydns.conf.
+ARG FEDORA_VERSION=45
+FROM registry.fedoraproject.org/fedora-minimal:${FEDORA_VERSION}
+
+# Repositório freeloader e chave pública vindos do próprio git (contexto de
+# build = raiz do repositório). gpgcheck e repo_gpgcheck ficam ligados.
+COPY specs/freeloader-release/freeloader.repo /etc/yum.repos.d/freeloader.repo
+COPY specs/freeloader-release/RPM-GPG-KEY-freeloader /etc/pki/rpm-gpg/RPM-GPG-KEY-freeloader
+
+RUN dnf -y upgrade --setopt=install_weak_deps=False \
+ && dnf -y install --setopt=install_weak_deps=False mydns-mysql \
+ && dnf clean all \
+ && rm -rf /var/cache/dnf /var/cache/libdnf5 /var/log/dnf*
+
+EXPOSE 53/tcp 53/udp
+
+# Sem -b: fica em primeiro plano e loga no stderr. O mydns abre a porta 53
+# como root e depois troca para o user/group do mydns.conf (padrão nobody).
+ENTRYPOINT ["/usr/sbin/mydns-mysql"]

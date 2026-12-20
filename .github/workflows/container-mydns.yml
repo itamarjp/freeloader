@@ -1,0 +1,88 @@
+name: Imagem mydns
+
+# Constrói ghcr.io/itamarjp/mydns a partir do RPM mydns-mysql publicado por
+# este repositório. O k3s-config (apps/mydns) fixa o digest de `latest`
+# (update-image-digests.yml, a cada 15 min).
+
+on:
+  # depois de cada publicação dos RPMs na main
+  workflow_run:
+    workflows: ["Build e publicação"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - containers/mydns/**
+      - .github/workflows/container-mydns.yml
+  pull_request:
+    paths:
+      - containers/mydns/**
+      - .github/workflows/container-mydns.yml
+  # semanal: aplica as atualizações de segurança do Fedora (dnf upgrade)
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: container-mydns
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/itamarjp/mydns
+  # Suba junto com a matriz do build.yml quando trocar de Fedora.
+  FEDORA_VERSION: "45"
+
+jobs:
+  image:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Versão esperada do RPM
+        id: rpm
+        run: |
+          v=$(awk '/^Version:/{print $2; exit}' specs/mydns/mydns.spec)
+          r=$(awk '/^Release:/{sub(/%.*/, "", $2); print $2; exit}' specs/mydns/mydns.spec)
+          echo "nvr=mydns-mysql-$v-$r.fc$FEDORA_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$v-$r.fc$FEDORA_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          NVR: ${{ steps.rpm.outputs.nvr }}
+        run: |
+          # O GitHub Pages pode levar alguns minutos para servir um RPM novo.
+          for i in 1 2 3 4 5 6; do
+            docker build --pull --no-cache \
+              --build-arg FEDORA_VERSION="$FEDORA_VERSION" \
+              --label org.opencontainers.image.source="https://github.com/${{ github.repository }}" \
+              --label org.opencontainers.image.revision="${{ github.sha }}" \
+              --label org.opencontainers.image.version="${{ steps.rpm.outputs.tag }}" \
+              -f containers/mydns/Containerfile -t "$IMAGE:build" .
+            got=$(docker run --rm --entrypoint rpm "$IMAGE:build" -q --qf "%{NAME}-%{VERSION}-%{RELEASE}" mydns-mysql)
+            echo "instalado: $got (esperado: $NVR)"
+            [ "$got" = "$NVR" ] && exit 0
+            sleep 60
+          done
+          echo "::error::$NVR ainda não está no repositório publicado"
+          exit 1
+
+      - name: Teste rápido
+        run: docker run --rm "$IMAGE:build" --version
+
+      - name: Publicar
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          TAG: ${{ steps.rpm.outputs.tag }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          short=$(git rev-parse --short HEAD)
+          for t in latest "$TAG" "$TAG-$(date -u +%Y.%m.%d)-${{ github.run_number }}" "sha-$short"; do
+            docker tag "$IMAGE:build" "$IMAGE:$t"
+            docker push "$IMAGE:$t"
+          done

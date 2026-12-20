@@ -29,10 +29,10 @@ jobs:
       - name: Ferramentas
         run: dnf -y install git rpm-build rpmdevtools dnf-plugins-core
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Repo já publicado (para pular o que não mudou)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         continue-on-error: true
         with:
           ref: gh-pages
@@ -41,7 +41,7 @@ jobs:
       - name: Build
         run: scripts/build.sh "out/fedora-${{ matrix.fedora }}" site
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: rpms-fc${{ matrix.fedora }}-${{ matrix.arch }}
           path: out/
@@ -56,9 +56,9 @@ jobs:
       - name: Ferramentas
         run: dnf -y install git rpm-sign createrepo_c gnupg2
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: artifacts
           merge-multiple: true

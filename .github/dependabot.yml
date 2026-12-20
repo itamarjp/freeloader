@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # mantém as actions do CI (checkout, upload/download-artifact, setup-qemu) atualizadas
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
